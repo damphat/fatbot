@@ -8,7 +8,7 @@ import subprocess
 import json
 
 from openai import OpenAI
-from rich.console import Console
+from rich.console import Console, Group
 from rich.panel import Panel
 from rich.prompt import Confirm
 from rich.markdown import Markdown
@@ -68,9 +68,11 @@ def execute_run_command(command: str, reason: str) -> str:
     """Ask user for approval, then run the command and return output."""
     console.print()
     console.print(Panel(
-        f"[bold yellow]Reason:[/bold yellow] {reason}\n\n"
-        f"[bold cyan]Command:[/bold cyan]\n"
-        + Syntax(command, "bash", theme="monokai", background_color="default").highlight(command),
+        Group(
+            f"[bold yellow]Reason:[/bold yellow] {reason}\n",
+            "[bold cyan]Command:[/bold cyan]",
+            Syntax(command, "bash", theme="monokai", background_color="default"),
+        ),
         title="[bold]🔧 Command Request[/bold]",
         border_style="yellow",
         expand=False,
