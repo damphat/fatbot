@@ -64,19 +64,22 @@ Guidelines:
 
 # ─── Tool executor ────────────────────────────────────────────────────────────
 
+
 def execute_run_command(command: str, reason: str) -> str:
     """Ask user for approval, then run the command and return output."""
     console.print()
-    console.print(Panel(
-        Group(
-            f"[bold yellow]Reason:[/bold yellow] {reason}\n",
-            "[bold cyan]Command:[/bold cyan]",
-            Syntax(command, "bash", theme="monokai", background_color="default"),
-        ),
-        title="[bold]🔧 Command Request[/bold]",
-        border_style="yellow",
-        expand=False,
-    ))
+    console.print(
+        Panel(
+            Group(
+                f"[bold yellow]Reason:[/bold yellow] {reason}\n",
+                "[bold cyan]Command:[/bold cyan]",
+                Syntax(command, "bash", theme="monokai", background_color="default"),
+            ),
+            title="[bold]🔧 Command Request[/bold]",
+            border_style="yellow",
+            expand=False,
+        )
+    )
 
     approved = Confirm.ask("[bold green]Run this command?[/bold green]", default=True)
 
@@ -107,17 +110,21 @@ def execute_run_command(command: str, reason: str) -> str:
 
         # Show output to user
         if output.strip():
-            console.print(Panel(
-                output.strip(),
-                title="[bold]📤 Output[/bold]",
-                border_style="blue",
-            ))
+            console.print(
+                Panel(
+                    output.strip(),
+                    title="[bold]📤 Output[/bold]",
+                    border_style="blue",
+                )
+            )
         if stderr.strip():
-            console.print(Panel(
-                stderr.strip(),
-                title="[bold]⚠  Stderr[/bold]",
-                border_style="red",
-            ))
+            console.print(
+                Panel(
+                    stderr.strip(),
+                    title="[bold]⚠  Stderr[/bold]",
+                    border_style="red",
+                )
+            )
 
         return full_output
 
@@ -129,6 +136,7 @@ def execute_run_command(command: str, reason: str) -> str:
 
 # ─── Main agent loop ──────────────────────────────────────────────────────────
 
+
 def run_agent(client: OpenAI, prompt: str) -> None:
     """Run the agentic loop: send messages, handle tool calls, repeat."""
     messages = [
@@ -137,16 +145,18 @@ def run_agent(client: OpenAI, prompt: str) -> None:
     ]
 
     console.print()
-    console.print(Panel(
-        f"[bold]{prompt}[/bold]",
-        title="[bold magenta]🤖 fat[/bold magenta]",
-        border_style="magenta",
-    ))
+    console.print(
+        Panel(
+            f"[bold]{prompt}[/bold]",
+            title="[bold magenta]🤖 fat[/bold magenta]",
+            border_style="magenta",
+        )
+    )
 
     while True:
         with console.status("[bold green]Thinking...[/bold green]", spinner="dots"):
             response = client.chat.completions.create(
-                model="gpt-4o",
+                model="gpt-5-mini",
                 messages=messages,
                 tools=TOOLS,
                 tool_choice="auto",
@@ -181,16 +191,19 @@ def run_agent(client: OpenAI, prompt: str) -> None:
                 result = f"ERROR: Unknown tool '{fn_name}'"
 
             # Feed the result back
-            messages.append({
-                "role": "tool",
-                "tool_call_id": tool_call.id,
-                "content": result,
-            })
+            messages.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": tool_call.id,
+                    "content": result,
+                }
+            )
 
     console.print()
 
 
 # ─── CLI entry point ──────────────────────────────────────────────────────────
+
 
 def main() -> None:
     # Gather prompt from argv
