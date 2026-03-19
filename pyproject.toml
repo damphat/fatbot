@@ -1,0 +1,23 @@
+[project]
+name = "fatbot"
+version = "0.1.0"
+description = "A CLI AI assistant that can run system commands with your approval"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "openai>=1.0.0",
+    "rich>=13.0.0",
+]
+
+[project.scripts]
+fat = "fatbot.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/fatbot"]
+
+[dependency-groups]
+dev = []
