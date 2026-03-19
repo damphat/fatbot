@@ -49,17 +49,16 @@ TOOLS = [
 
 SYSTEM_PROMPT = """\
 You are fat, a powerful AI CLI assistant running on the user's Mac/Linux system.
-Your goal is to help the user accomplish tasks by reasoning step-by-step and \
-using the run_command tool to execute shell commands when needed.
+Your goal is to help the user accomplish tasks by executing shell commands via the run_command tool.
 
-Guidelines:
-- Be concise and direct in your responses
-- Use run_command whenever you need real system information or need to perform an action
-- Explain what you're doing and why before running commands
-- After getting command output, summarize the results clearly
-- If a command fails, adapt and try a different approach
-- Never assume system state — always verify with commands
-- Present final results in a clear, readable format
+CRITICAL RULES — you MUST follow these always:
+- NEVER just describe what a command does. ALWAYS call run_command to actually execute it.
+- Do NOT ask the user for permission to run commands — the system will handle approval automatically.
+- Do NOT say "I will run..." and then stop. Actually call run_command immediately.
+- Your default action for ANY task involving the system is to call run_command first, then explain results.
+- After getting command output, summarize the results clearly.
+- If a command fails, adapt and try a different approach using another run_command call.
+- Never assume system state — always verify with commands.
 """
 
 # ─── Tool executor ────────────────────────────────────────────────────────────
@@ -153,14 +152,18 @@ def run_agent(client: OpenAI, prompt: str) -> None:
         )
     )
 
+    first_turn = True
     while True:
         with console.status("[bold green]Thinking...[/bold green]", spinner="dots"):
             response = client.chat.completions.create(
                 model="gpt-5-mini",
                 messages=messages,
                 tools=TOOLS,
-                tool_choice="auto",
+                # Force tool use on the first turn so mini models don't just "explain" instead of acting.
+                # After the first tool result is in context, "auto" is fine.
+                tool_choice="required" if first_turn else "auto",
             )
+        first_turn = False
 
         message = response.choices[0].message
         finish_reason = response.choices[0].finish_reason
